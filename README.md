@@ -1,12 +1,5 @@
-# Start-up Pharmacy Location Guide — Project Roadmap
-
-| Created | Last update |
-| :---: | :---: |
-| Nov 3, 2026 | Nov 7, 2026 |
-
-**Point of contact:** [Mary Kim](mailto:marykimsfo@gmail.com) — USF MS DSAI · (510) 421-9673 · Mkim106@usfca.edu
-
----
+# Start-Up Pharmacy
+Start-up Pharmacy Location Guide — Project Roadmap
 
 ## Team Members
 
