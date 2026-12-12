@@ -2,8 +2,8 @@
 
 ## Notebooks
 
-- hersh_d4_pharmacy.ipynb    D4 -> d4_clean
-- hersh_rq6_analysis.ipynb   join + ratio -> rq6_result
+- `03_hersh_d4_pharmacy.ipynb`  D4 -> d4_clean
+- `04_hersh_rq6_analysis.ipynb`  join + ratio -> rq6_result
 
 Ratio: prescribers per ZIP over pharmacies per ZIP. Full outer join,
 so ZIPs present on only one side are kept.
