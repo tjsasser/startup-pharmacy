@@ -32,7 +32,6 @@ To address these challenges, our project combines public healthcare datasets to 
 - Prescriber distribution and specialties
 - Medicare prescription volume
 - Brand vs. generic drug spending
-- Demographic information to estimate the private/commercial insurance market
 - Medicaid prescription utilization for drug demand and spending
 - Pharmacy competition
 
@@ -47,7 +46,6 @@ California only, 2024 datasets, brand-name and generic drugs only.
 - Prescriber counts and specialties
 - Medicare Part D
 - Medicaid estimates
-- Commercial estimates
 - Pharmacy counts
 - ZIP-level analysis
 
@@ -62,7 +60,7 @@ California only, 2024 datasets, brand-name and generic drugs only.
 | 1 | What does the brand-name (Bx) vs. generic (Gx) spending distribution look like by California ZIP code? | Understand medication mix; a high generic share attracts better distributor contracts | Bx/Gx dollars and ratio |
 | 2 | What do average annual and monthly prescription volumes look like by ZIP code? | Estimate prescription demand | Rx scripts, monthly average, annual average |
 | 3 | How many prescribers are in each ZIP code, and what are their specialties? | Identify potential prescriber relationship opportunities | Prescriber counts with specialty distribution |
-| 4 | What is the estimated annual prescription spending for Medicare, Medicaid, and commercial insurance per ZIP code? | Estimate payer mix in the local market | Spending comparison (Med D, Medi-Cal, Commercial) |
+| 4 | What is the estimated annual prescription spending for Medicaid per ZIP code? | Estimate local medicaid prescription market potential | Estimated annual mediccaid prescription spending by ZIP code  |
 | 5 | How many actively licensed pharmacies are in each ZIP code? | Assess local competition | Current active licensed pharmacy counts |
 | 6 | What is the ratio of prescribers to pharmacies per California ZIP code? | Understand market opportunity | Prescriber-to-pharmacy ratio |
 
@@ -78,13 +76,17 @@ California only, 2024 datasets, brand-name and generic drugs only.
 | :---: | :--- | :--- | :--- | :---: | :---: |
 | D1 | CMS NPPES Data Dissemination V.2 (Nov 2, 2026) — use `npidata_pfile_*.csv` | [Download (ZIP)](https://download.cms.gov/nppes/NPPES_Data_Dissemination_November_2026_V2.zip) | CSV/ZIP (PySpark) | Yes | 3, 6 |
 | D2 | NUCC Healthcare Provider Taxonomy, Version 26.1 (7/1/26) | [CSV](https://nucc.org/images/stories/CSV/nucc_taxonomy_261.csv) | CSV | No | 2, 3 |
-| D3 | Medicare Part D Prescribers — by Provider, 2024 | [API](https://data.cms.gov/data-api/v1/dataset/14d8e8a9-7e9b-4370-a044-bf97c46b4b44/data) · [Dataset page](https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider) | CSV | Yes | 1, 2, 4 |
+| D3 | Medicare Part D Prescribers — by Provider, 2024 | [API](https://data.cms.gov/data-api/v1/dataset/14d8e8a9-7e9b-4370-a044-bf97c46b4b44/data) · [Dataset page](https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider) | CSV | Yes | 1, 2 |
 | D4 | California DCA Pharmacy License | [DCA public info](https://www.dca.ca.gov/consumers/public_info/index.html) | CSV or XLSX | No | 5, 6 |
 | D5 | CMS State Drug Utilization Data (SDUD) 2024 — API: `/api/1/metastore/schemas/dataset/items/61729e5a-7aa8-448c-8903-ba3e0cd0ea3c` | [Dataset page](https://data.medicaid.gov/dataset/61729e5a-7aa8-448c-8903-ba3e0cd0ea3c) | CSV | Yes | 4 |
-| D6 | Medicaid Drug Rebate Program 2024 — API: `/api/1/metastore/schemas/dataset/items/0ad65fe5-3ad3-5d79-a3f9-7893ded7963a` | [Dataset page](https://data.medicaid.gov/dataset/0ad65fe5-3ad3-5d79-a3f9-7893ded7963a) | CSV | Yes | 1, 4 |
+| D6 | Medicaid Drug Rebate Program 2024 — API: `/api/1/metastore/schemas/dataset/items/0ad65fe5-3ad3-5d79-a3f9-7893ded7963a` | [Dataset page](https://data.medicaid.gov/dataset/0ad65fe5-3ad3-5d79-a3f9-7893ded7963a) | CSV | Yes | Not used - future research|
+Update: D6 was considered as a future analysis. It was excluded from the final analysis. Medicaid spending estimation on RQ4 uses D5_SDUD and D7_DHCS
+
 | D7 | DHCS Medi-Cal Certified Eligible Counts by Month, ZIP Code, and Sex | [Dataset page](https://publish.data.ca.gov/dataset/medi-cal-certified-eligible-counts-by-month-of-eligibility-zip-code-and-sex/resource/791a9aeb-3a9e-4b90-b249-e7e2ad3768f6) | CSV | Verify | 4 |
-| D8 | U.S. Census ACS 5-Year 2024 | [Census API](https://www.census.gov/data/developers/data-sets/acs-5year.html) | CSV | Verify | 4 |
-| D9 | CA DMHC Prescription Drug Cost Transparency Report 2024 | [PDF](https://www.dmhc.ca.gov/Portals/0/Docs/DO/SB172024Report.pdf) | PDF | Verify | 4 |
+| D8 | U.S. Census ACS 5-Year 2024 | [Census API](https://www.census.gov/data/developers/data-sets/acs-5year.html) | CSV | Verify | Not used - future research|
+Update: D8 was considered as a future analysis. It was excluded from the final analysis due to project time constraints. The file RQ4 analysis focuses on medicaid spending |
+| D9 | CA DMHC Prescription Drug Cost Transparency Report 2024 | [PDF](https://www.dmhc.ca.gov/Portals/0/Docs/DO/SB172024Report.pdf) | PDF | Verify | Not used - future research|
+Update: D9 was considered as a future analysis. It was excluded from the final analysis due to project time constraints. The file RQ4 analysis focuses on medicaid spending |
 
 ### Columns to extract and cleaning
 
@@ -94,9 +96,9 @@ California only, 2024 datasets, brand-name and generic drugs only.
 | D2 | NUCC Taxonomy | Code, Grouping, Classification, Specialization, Display name | Use 2024 version (otherwise most current); extract unique taxonomy codes | `dim_taxonomy` |
 | D3 | Medicare Part D by Provider | `Prscrbr_NPI`, `Prscrbr_State_Abrvtn`, `Prscrbr_Zip5`, `Prscrbr_Type`, `Prscrbr_Ent_Cd`, `Tot_Clms`, `Tot_30day_Fills`, `Tot_Drug_Cst`, `Brnd_Tot_Drug_Cst`, `Gnrc_Tot_Drug_Cst` | 2024; filter CA; normalize NPI and ZIP; cast cost and claims columns | `fact_partd_provider` |
 | D4 | CA DCA Pharmacy License | License_type, License_number, Pharmacy_name, Organization_type, Physical_address, City, State, ZIP, License_status, Original_issue_date, Expiration_date | Filter CA; keep active license status; remove expired licenses; remove individual pharmacists/techs (check PHY type); remove duplicates | `dim_pharmacy` |
-| D5 | CMS SDUD 2024 | State, Year, Quarter, NDC, Utilization_type, Number_of_prescriptions, Total_amount_reimbursed, Medicaid_amount_reimbursed, Non-Medicaid_amount_reimbursed, Suppression_used | Filter CA, 2024; separate FFS (fee-for-service, paid directly by state Medicaid) from MCO (managed care organizations administering Medicaid); keep suppressed records | `fact_sdud_ca_2024` |
+| D5 | CMS SDUD 2024 | State, Year, Quarter, NDC, Utilization_type, Number_of_prescriptions, Total_amount_reimbursed, Medicaid_amount_reimbursed, Non-Medicaid_amount_reimbursed, Suppression_used | Filter CA, 2024; keep suppressed records for the analysis but exclude unavailable reimbursement spending from the calculations| `d5_clean` |
 | D6 | Medicaid Drug Rebate Program | Year, Quarter, NDC, Drug_Category, Drug_Type_Indicator, FDA_Product_Name | 2024 Rx products; normalize to NDC11; keep quarterly drug category | `dim_medicaid_drug` |
-| D7 | DHCS Medi-Cal Eligible Counts | ZIP, Eligibility_year, Eligibility_month, Sex, Eligible_count | Filter 2024; aggregate across sex by ZIP and month | `agg_zip_medical_eligibility` |
+| D7 | DHCS Medi-Cal Eligible Counts | ZIP, Eligibility_year, Eligibility_month, Sex, Eligible_count | Filter 2024; aggregate across sex by ZIP and month, keep missing values for data analysis | `d7_clean` |
 | D8 | U.S. Census ACS 2024 | ZCTA5, Total_population, Population_aged_18_64, Privately_insured_population_by_age | Use 5-year ZCTA estimates; count privately insured population | `dim_zip_demographics` |
 | D9 | CA DMHC Report 2024 | 2024 reported drug spending, covered plan/member definitions, per-member spending | Extract reported drug spending and covered population | `commercial_benchmark` |
 
@@ -107,7 +109,7 @@ California only, 2024 datasets, brand-name and generic drugs only.
 | `rq1` — Bx vs. Gx spending per ZIP | D3 only (no join); filter CA; group by ZIP | Brand % = Σ brand cost / Σ total drug cost × 100<br>Generic % = Σ generic cost / Σ total drug cost × 100 | `filter()`, `map()`, `reduceByKey()`, `mapValues()` |
 | `rq2` — Annual & monthly Rx volume | D1 ⟕ D2 on `primary_taxonomy_code = taxonomy_code` (M:1); D3 ⟕ on NPI (1:1) | Annual Rx = Σ total claims<br>Monthly Rx = annual Rx / 12<br>Avg = annual Rx / unique Part D NPIs | `map()`, `join()`, `reduceByKey()`, `mapValues()` |
 | `rq3` — Prescriber counts and specialties | D1 ⟕ D2 on `primary_taxonomy_code = taxonomy_code` (M:1) | Prescribers = count(distinct NPI)<br>Prescriber share = prescribers in ZIP / total CA prescribers × 100 | `filter()`, `map()`, `distinct()`, `leftOuterJoin()`, `reduceByKey()` |
-| `rq4` — Medicare, Medicaid, and commercial Rx spending | D3: Medicare spending by prescriber ZIP<br>D5 + D7: estimated Medicaid spending by ZIP (1:M)<br>D8 + D9: estimated commercial spending by ZIP (1:M) | Statewide totals allocated to ZIPs by eligibility / insured-population weights | `filter()`, `map()`, `reduceByKey()`, `mapValues()`, `join()`, `leftOuterJoin()` |
+| `rq4` — Estimated medicaid prescription spending per zip | D5 + D7 : Calculate state level reimbursement and zip level population eligibility weights. no direct dataset join required. | Est. zip spending = CA medicaid reimbursement * zip weight | `filter()`, `map()`, `reduceByKey()`, `mapValues()`, `sortBy()`, `take()`, `sum()` |
 | `rq5` — Active pharmacies | D4: CA DCA licensing | Count of distinct active licenses by ZIP | `filter()`, `map()`, `reduceByKey()`, `distinct()` |
 | `rq6` — Prescriber-to-pharmacy ratio | Aggregated D1 + aggregated D4, joined on ZIP5 (1:1) | Ratio = prescribers / pharmacies | `map()`, `fullOuterJoin()`, `mapValues()` |
 
@@ -558,10 +560,9 @@ Example rows:
 │   ├── rq3
 │   │   └── notes.txt
 │   ├── rq4
-│   │   ├── mary_d5_sdud.ipynb
-│   │   ├── mary_d6_mdrp.ipynb
-│   │   ├── mary_r7_dhcs.ipynb
-│   │   ├── mary_rq4_analysis.ipynb
+│   │   ├── 01_mary_d5_sdud.ipynb
+│   │   ├── 02_mary_d7_dhcs.ipynb
+│   │   ├── 03_mary_rq4_analysis.ipynb
 │   │   └── notes.txt
 │   ├── rq5
 │   │   └── notes.txt
@@ -578,18 +579,32 @@ RQ4: Medicaid Prescription Spending estimation by CA ZIP code
 
 ### Notebook Descriptions
 
-1. mary_d5_sdud.ipynb: Clean 2024 California Medicaid Prescription Reimbursement data. Save processed data to GCS bucket.
-2. mary_d6_mdrp.ipynb: Placeholder for MDRP analysis. Currently not used in RQ4.
-3. mary_r7_dhcs.ipynb: Clean 2024 Medi-Cal eligibility by ZIP code in CA. Save processed data to GCP bucket.
-4. mary_rq4_analysis.ipynb: Load cleaned D%, D7 data to calculate the estimate of Medicaid Prescription Spending by CA ZIP code.  Analysis in process.
+1. 01_mary_d5_sdud.ipynb: Clean 2024 California Medicaid Prescription Reimbursement data. Analyze suppressed data and save processed data to GCS bucket.
+2. 02_mary_r7_dhcs.ipynb: Clean 2024 Medi-Cal eligibility data by ZIP code in CA. Identify missing eligible population count and save processed data to GCP bucket.
+4. 03_mary_rq4_analysis.ipynb: Load cleaned D5, D7 data to calculate the estimate of Medicaid Prescription Spending by CA ZIP code using population weights from D7. Visualize the highest and lowest 10 zip codes and save the final result to GCS bucket. 
 
+## Data Locations 
+RQ4:
+D5 raw data: gs://ca_start_up/raw_data/D5_SDUD_2024.csv
+D7 raw data: gs://ca_start_up/raw_data/D7_DHCS_2024.csv
+D5 processed data: gs://ca_start_up/processed_data/d5_clean
+D7 processed data: gs://ca_start_up/processed_data/d7_clean
+RQ4 Final analysis and result : gs://ca_start_up/processed_data/rq4_medicaid_zip
+
+## Key results
+1. CA 2024 Medicaid reimbursement 2024 total: $15,506,717,427.98
+2. Estimated Medicaid prescription spending for 2,016 California zip codes.
+3. Highest and lowest 10 ZIP code spending visualization.
+
+# Limitations 
+Medicaid spending per zip code is estimated using medi-cal eligibility population weight rather than observed zip-level reimbursement. Suppressed records and missing eligibility counts can affect the accuracy of estimates. 
 
 ## Execution
 
-The user can run mary_d5_sdud.ipynb and mary_r7_dhcs.ipynb in any order.
-However, they must be run before mary_rq4_analysis.ipynb.
+RQ4
+1. notebooks/rq4/01_mary_d5_sdud.ipynb
+2. notebooks/rq4/02_mary_d7_dhcs.ipynb
+3. notebooks/rq4/03_mary_rq4_analysis.ipynb
 
-1. mary_d5_sdud.ipynb
-2. mary_r7_dhcs.ipynb
-3. mary_rq4_analysis.ipynb
+Notebooks 01 and 02 an be executed independently in either order but both must be run before executing 03. 
 
